@@ -42,7 +42,8 @@ await writeFile(
   'dist/index.html',
   html.replaceAll('dist/portfolio.', 'portfolio.'),
 )
-for (const file of ['portrait.jpg', 'backend.png', 'cyborg.png']) {
+const images = ['portrait.jpg', 'backend.png', 'cyborg.png']
+for (const file of images) {
   await copyFile(file, 'dist/' + file)
 }
 if (dev) {
@@ -56,4 +57,9 @@ if (dev) {
   console.log('http://127.0.0.1:' + port)
 } else {
   await build(config)
+  // Support hosts that still use public as their default output directory.
+  const files = ['index.html', 'portfolio.js', 'portfolio.css', ...images]
+  await mkdir('public', { recursive: true })
+  await Promise.all(files.map(file => copyFile('dist/' + file, 'public/' + file)))
+  console.log('Production site ready in dist/ and public/')
 }
